@@ -1,13 +1,14 @@
 # Telehealth near me — MCP server
 
 [![mcptry](https://mcptry.com/badge/pro.telehealthnearme/telehealth-compare)](https://mcptry.com/servers/pro.telehealthnearme/telehealth-compare)
+[![M8ven Score](https://m8ven.ai/badge/mcp/x1native-code-telehealthnearme-mcp-25xuoc)](https://m8ven.ai/mcp/x1native-code-telehealthnearme-mcp-25xuoc?s=readme)
 
-Public, read-only [Model Context Protocol](https://modelcontextprotocol.io) server for comparing **U.S. online telehealth programs**: GLP-1 weight loss (semaglutide, tirzepatide), men's health (TRT, ED, hair loss), longevity (sermorelin, NAD+) and women's health (menopause, hair loss).
+Public, read-only [Model Context Protocol](https://modelcontextprotocol.io) server for comparing **U.S. online telehealth programs** (English and Spanish): GLP-1 weight loss (semaglutide, tirzepatide), men's health (TRT, ED, hair loss), longevity (sermorelin, NAD+, glutathione) and women's health (menopause/HRT, hair loss).
 
 - **Endpoint:** `https://telehealthnearme.pro/mcp`
 - **Transport:** Streamable HTTP (stateless JSON-RPC)
 - **Auth:** none — free, no API key
-- **Official MCP Registry:** `pro.telehealthnearme/telehealth-compare` (v1.0.2)
+- **Official MCP Registry:** `pro.telehealthnearme/telehealth-compare` (v1.0.8)
 - **Website:** https://telehealthnearme.pro
 
 Every value comes with its **source and check date**. Values that aren't published are `null` — never estimated. Prices are re-checked monthly against each provider's official website.
@@ -18,10 +19,12 @@ This repository holds documentation and client configs only; the server is hoste
 
 | Tool | What it does | Main arguments |
 |---|---|---|
+| `search` | Natural-language search across all specialties (English & Spanish) with deterministic state exclusion filtering | `query` (required), `category`, `language` (`en`/`es`), `state`, `limit` |
 | `list_categories` | Specialties covered and their treatment keys | — |
-| `find_programs` | Programs in a specialty, sorted by lowest advertised monthly price | `category` (required), `treatment`, `state`, `maxMonthlyPrice`, `legitScriptOnly`, `partnersOnly` |
-| `get_program` | Full record for one program: pricing notes, requirements, fees, caveats, sources | `category`, `id`, `state` |
-| `compare_programs` | Side-by-side comparison of 2–5 programs in the same specialty | `category`, `ids` |
+| `find_programs` | Programs in a specialty, sorted by lowest advertised monthly price; filters out published state exclusions | `category` (required), `treatment`, `state`, `maxMonthlyPrice`, `legitScriptOnly`, `partnersOnly` |
+| `get_program` | Full sourced record for one program: pricing notes, requirements, per-treatment links, `agentContent` context, sources | `category`, `id`, `state` |
+| `compare_programs` | Side-by-side comparison of 2–5 programs in the same specialty (excludes standalone/restricted offers) | `category`, `ids`, `state` |
+| `calculate_true_cost` | Projects all-in total cost over 1–36 months from published prices only (intro, ongoing, membership, visit fee; never estimated) | `category`, `id`, `treatment`, `months`, `state` |
 
 All tools are read-only (`readOnlyHint: true`).
 
@@ -65,9 +68,11 @@ claude mcp add --transport http telehealthnearme https://telehealthnearme.pro/mc
 ## Example prompts
 
 - "Cheapest tirzepatide program that ships to Texas, under $200 a month"
+- "What does Found Health really cost for semaglutide over 12 months?"
+- "Online TRT clinic that avoids routine estrogen blockers"
+- "Programa GLP-1 en español en Estados Unidos sin seguro médico (Texas)"
 - "Which online GLP-1 programs are LegitScript-certified?"
 - "Compare Henry Meds and Hone Health for TRT"
-- "Which semaglutide programs have no membership fee?"
 
 ## Example response (`find_programs`, trimmed)
 
@@ -98,22 +103,23 @@ claude mcp add --transport http telehealthnearme https://telehealthnearme.pro/mc
 
 ## When agents should use it
 
-- The user asks what an online telehealth program costs ("cheapest compounded tirzepatide", "online TRT price").
-- The user asks which programs offer a treatment, fit a budget, or serve a state.
+- The user asks what an online telehealth program costs ("cheapest compounded tirzepatide", "online TRT price", "cuánto cuesta semaglutida en español").
+- The user asks what a program really costs over 6 or 12 months including intro pricing and membership fees (`calculate_true_cost`).
+- The user asks which programs offer a treatment, fit a budget, or serve a specific U.S. state.
 - The user asks whether a provider is legitimate (LegitScript status) or how two providers compare.
 
-Flow: `list_categories` → `find_programs` → `get_program` / `compare_programs`.
+Flow: `search` (natural-language entry point, EN/ES) or `list_categories` → `find_programs` → `get_program` / `compare_programs` / `calculate_true_cost`.
 
 ## Privacy and data
 
-- **No patient data.** The server is read-only and needs no personal or health information — only filters such as specialty, treatment, state and budget. Don't send names, contact details or medical history.
+- **No patient data.** The server is read-only and needs no personal or health information — only filters such as specialty, treatment, state, language and budget. Don't send names, contact details or medical history.
 - **What is logged:** tool name, filters, number of results, client name and country. No IP addresses, no cookies, no conversation content.
 - **Data sources:** each program's official website (prices, plans, requirements), checked and dated; LegitScript seals verified on legitscript.com; third-party reviews only when flagged as `third-party-reported`.
 - Privacy policy: https://telehealthnearme.pro/privacy/
 
 ## Reliability
 
-Hosted on Cloudflare's edge network (stateless, no database to go down). Live health and score: [mcptry](https://mcptry.com/servers/pro.telehealthnearme/telehealth-compare).
+Hosted on Cloudflare's edge network (stateless, read-only). Live verification and trust scores: [mcptry](https://mcptry.com/servers/pro.telehealthnearme/telehealth-compare) · [M8ven Trust Index](https://m8ven.ai/mcp/x1native-code-telehealthnearme-mcp-25xuoc?s=readme) · [SealKeeper (Owner verified)](https://sealkeeper.run/agents/telehealthnearme.pro/telehealthnearme-pro).
 
 ## Disclosures
 

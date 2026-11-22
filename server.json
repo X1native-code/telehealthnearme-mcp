@@ -3,7 +3,7 @@
   "name": "pro.telehealthnearme/telehealth-compare",
   "title": "Telehealth near me",
   "description": "Compare U.S. telehealth programs (GLP-1, TRT, longevity): prices, labs, LegitScript, sources.",
-  "version": "1.0.2",
+  "version": "1.0.8",
   "websiteUrl": "https://telehealthnearme.pro",
   "remotes": [
     {
