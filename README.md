@@ -8,7 +8,7 @@ Public, read-only [Model Context Protocol](https://modelcontextprotocol.io) serv
 - **Endpoint:** `https://telehealthnearme.pro/mcp`
 - **Transport:** Streamable HTTP (stateless JSON-RPC)
 - **Auth:** none — free, no API key
-- **Official MCP Registry:** `pro.telehealthnearme/telehealth-compare` (v1.0.8)
+- **Official MCP Registry:** `pro.telehealthnearme/telehealth-compare` (v1.2.0)
 - **Website:** https://telehealthnearme.pro
 
 Every value comes with its **source and check date**. Values that aren't published are `null` — never estimated. Prices are re-checked monthly against each provider's official website.
@@ -20,11 +20,13 @@ This repository holds documentation and client configs only; the server is hoste
 | Tool | What it does | Main arguments |
 |---|---|---|
 | `search` | Natural-language search across all specialties (English & Spanish) with deterministic state exclusion filtering | `query` (required), `category`, `language` (`en`/`es`), `state`, `limit` |
+| `search_site_content` | Hybrid semantic + keyword search (Cloudflare AI Search) across all English & Spanish guides, rankings, Price Index, Billing Cycle Audit, and Fine Print Index | `query` (required), `limit` |
 | `list_categories` | Specialties covered and their treatment keys | — |
 | `find_programs` | Programs in a specialty, sorted by lowest advertised monthly price; filters out published state exclusions | `category` (required), `treatment`, `state`, `maxMonthlyPrice`, `legitScriptOnly`, `partnersOnly` |
 | `get_program` | Full sourced record for one program: pricing notes, requirements, per-treatment links, `agentContent` context, sources | `category`, `id`, `state` |
 | `compare_programs` | Side-by-side comparison of 2–5 programs in the same specialty (excludes standalone/restricted offers) | `category`, `ids`, `state` |
-| `calculate_true_cost` | Projects all-in total cost over 1–36 months from published prices only (intro, ongoing, membership, visit fee; never estimated) | `category`, `id`, `treatment`, `months`, `state` |
+| `calculate_true_cost` | Projects all-in total cost over 1–36 months from published prices only (intro, ongoing, membership, visit fee, TRT labs; never estimated) | `category`, `id`, `treatment`, `months`, `state` |
+| `check_fine_print` | Primary-sourced T&C & contractual dossier: 28 vs 30-day billing cycle, cancellation window, refund policy, card descriptor, arbitration, Transparency Score (0–100) | `id` (required) |
 
 All tools are read-only (`readOnlyHint: true`).
 
@@ -69,9 +71,10 @@ claude mcp add --transport http telehealthnearme https://telehealthnearme.pro/mc
 
 - "Cheapest tirzepatide program that ships to Texas, under $200 a month"
 - "What does Found Health really cost for semaglutide over 12 months?"
+- "Does Found bill every 28 days? Check Direct Meds cancellation policy and card descriptor"
 - "Online TRT clinic that avoids routine estrogen blockers"
 - "Programa GLP-1 en español en Estados Unidos sin seguro médico (Texas)"
-- "Which online GLP-1 programs are LegitScript-certified?"
+- "How to check if online peptide therapy is legit"
 - "Compare Henry Meds and Hone Health for TRT"
 
 ## Example response (`find_programs`, trimmed)
@@ -108,7 +111,7 @@ claude mcp add --transport http telehealthnearme https://telehealthnearme.pro/mc
 - The user asks which programs offer a treatment, fit a budget, or serve a specific U.S. state.
 - The user asks whether a provider is legitimate (LegitScript status) or how two providers compare.
 
-Flow: `search` (natural-language entry point, EN/ES) or `list_categories` → `find_programs` → `get_program` / `compare_programs` / `calculate_true_cost`.
+Flow: `search` (natural-language entry point, EN/ES) or `search_site_content` (editorial/how-to guides) or `list_categories` → `find_programs` → `get_program` / `compare_programs` / `calculate_true_cost` / `check_fine_print`.
 
 ## Privacy and data
 
